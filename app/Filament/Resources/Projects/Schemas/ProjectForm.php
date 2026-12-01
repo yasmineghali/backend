@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Projects\Schemas;
 
+use App\Filament\Actions\TranslateFromFrench;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -17,6 +19,10 @@ class ProjectForm
     {
         return $schema
             ->components([
+                // Links are not translated: each language has its own page URLs.
+                Actions::make([
+                    TranslateFromFrench::make(['category', 'title', 'description', 'image_alt']),
+                ])->key('translate')->columnSpanFull(),
                 Tabs::make('Content')
                     ->columnSpanFull()
                     ->tabs([
