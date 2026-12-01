@@ -2,14 +2,12 @@
 
 namespace App\Filament\Resources\NewsPosts\Schemas;
 
-use App\Filament\Actions\TranslateFromFrench;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -24,9 +22,6 @@ class NewsPostForm
     {
         return $schema
             ->components([
-                Actions::make([
-                    TranslateFromFrench::make(['title', 'excerpt', 'content'], htmlFields: ['content']),
-                ])->key('translate')->columnSpanFull(),
                 Tabs::make('Content')
                     ->columnSpanFull()
                     ->tabs([

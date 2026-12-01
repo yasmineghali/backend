@@ -24,11 +24,6 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Admin "Translate FR → EN/DE" button. Free keys end with ":fx".
-    'deepl' => [
-        'key' => env('DEEPL_API_KEY'),
-    ],
-
     'resend' => [
         'key' => env('RESEND_KEY'),
     ],
