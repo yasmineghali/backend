@@ -159,7 +159,7 @@ class ContactAdminTest extends TestCase
         $groups = collect(Filament::getNavigation())->keyBy(fn ($g) => $g->getLabel());
 
         $labels = fn (string $group) => $groups[$group]->getItems()->map->getLabel()->values()->all();
-        $this->assertSame(['Contacts', 'News'], collect($labels('GeoRevo'))->sort()->values()->all());
+        $this->assertSame(['Contacts', 'News', 'Projects'], collect($labels('GeoRevo'))->sort()->values()->all());
         $this->assertSame(['Contacts', 'News', 'Traffic'], collect($labels('MapRevo'))->sort()->values()->all());
 
         $this->assertSame(url('/admin/contacts'), GeorevoContactResource::getUrl('index'));
