@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Api\Bimrevo;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Bimrevo\StoreContactRequest;
+use App\Mail\Bimrevo\ContactReceived;
 use App\Models\Bimrevo\Contact;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ContactController extends Controller
 {
@@ -16,12 +19,21 @@ class ContactController extends Controller
             return response()->json(['message' => 'Received.'], 201);
         }
 
-        Contact::create([
+        $contact = Contact::create([
             ...$request->safe()->except('botcheck'),
             'status' => Contact::STATUS_NEW,
             'ip_address' => $request->ip(),
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
         ]);
+
+        // Notification e-mail. A failed send must never block the visitor: the message is already saved.
+        if ($to = config('bimrevo.contact_notify_to')) {
+            try {
+                Mail::to($to)->send(new ContactReceived($contact));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
 
         return response()->json(['message' => 'Received.'], 201);
     }

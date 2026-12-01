@@ -2,6 +2,9 @@
 
 return [
 
+    // Address that receives an e-mail for each new BIMRevo contact message (empty = no e-mail).
+    'contact_notify_to' => env('BIMREVO_CONTACT_NOTIFY_EMAIL'),
+
     'analytics' => [
 
         'enabled' => env('BIMREVO_ANALYTICS_ENABLED', true),

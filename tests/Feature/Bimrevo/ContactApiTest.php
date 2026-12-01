@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Bimrevo;
 
+use App\Mail\Bimrevo\ContactReceived;
 use App\Models\Bimrevo\Contact as BimrevoContact;
 use App\Models\Contact as GeorevoContact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use RuntimeException;
 use Tests\TestCase;
 
 class ContactApiTest extends TestCase
@@ -43,6 +46,52 @@ class ContactApiTest extends TestCase
             'status' => 'new',
             'handled_at' => null,
         ]);
+    }
+
+    public function test_team_gets_an_email_with_reply_to_the_visitor(): void
+    {
+        Mail::fake();
+        config(['bimrevo.contact_notify_to' => 'team@bimrevo.test']);
+
+        $this->postJson(self::URL, $this->payload())->assertCreated();
+
+        Mail::assertSent(ContactReceived::class, function (ContactReceived $mail) {
+            $mail->assertSeeInText('Bonjour');
+
+            return $mail->hasTo('team@bimrevo.test')
+                && $mail->hasReplyTo('jean@bureau.ch')
+                && $mail->hasSubject('Nouveau message BIMREVO : Jean Dupont');
+        });
+    }
+
+    public function test_no_email_when_no_address_is_configured(): void
+    {
+        Mail::fake();
+        config(['bimrevo.contact_notify_to' => null]);
+
+        $this->postJson(self::URL, $this->payload())->assertCreated();
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_no_email_for_bots(): void
+    {
+        Mail::fake();
+        config(['bimrevo.contact_notify_to' => 'team@bimrevo.test']);
+
+        $this->postJson(self::URL, $this->payload(['botcheck' => 'x']))->assertCreated();
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_a_failed_email_does_not_lose_the_message(): void
+    {
+        config(['bimrevo.contact_notify_to' => 'team@bimrevo.test']);
+        Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP down'));
+
+        $this->postJson(self::URL, $this->payload())->assertCreated();
+
+        $this->assertSame(1, BimrevoContact::count());
     }
 
     public function test_message_is_required(): void

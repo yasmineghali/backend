@@ -2,6 +2,9 @@
 
 return [
 
+    // Address that receives an e-mail for each new MapRevo contact message (empty = no e-mail).
+    'contact_notify_to' => env('MAPREVO_CONTACT_NOTIFY_EMAIL'),
+
     'analytics' => [
 
         'enabled' => env('MAPREVO_ANALYTICS_ENABLED', true),
