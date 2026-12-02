@@ -53,6 +53,16 @@ class ProjectTest extends TestCase
             ->assertJsonPath('data.0.image_alt', 'Titel');
     }
 
+    public function test_blank_translations_fall_back_to_french(): void
+    {
+        $this->makeProject(['title_en' => '   ', 'description_en' => "\n", 'title_de' => ' Titel ']);
+
+        $this->getJson('/api/projects?locale=en')
+            ->assertJsonPath('data.0.title', 'Titre')
+            ->assertJsonPath('data.0.description', 'Texte');
+        $this->getJson('/api/projects?locale=de')->assertJsonPath('data.0.title', 'Titel');
+    }
+
     public function test_french_alt_text_is_not_used_on_other_languages(): void
     {
         $this->makeProject(['title_de' => 'Titel', 'image_alt_fr' => 'Texte alternatif']);

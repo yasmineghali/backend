@@ -46,9 +46,11 @@ class Review extends Model
         return $query->where('is_published', true);
     }
 
-    /** Text for a locale, falling back to French when that translation is empty. */
+    /** Text for a locale, falling back to French when that translation is empty or only whitespace. */
     public function localizedText(string $locale): string
     {
-        return $this->{"text_{$locale}"} ?: $this->text_fr;
+        $text = $this->{"text_{$locale}"};
+
+        return blank($text) ? $this->text_fr : trim($text);
     }
 }

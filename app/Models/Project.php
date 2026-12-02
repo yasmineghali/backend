@@ -38,10 +38,12 @@ class Project extends Model
         return $query->where('is_published', true);
     }
 
-    /** Value for a locale, falling back to French when that translation is empty. */
+    /** Value for a locale, falling back to French when that translation is empty or only whitespace. */
     public function localized(string $field, string $locale): ?string
     {
-        return $this->{"{$field}_{$locale}"} ?: $this->{"{$field}_fr"};
+        $value = $this->{"{$field}_{$locale}"};
+
+        return blank($value) ? $this->{"{$field}_fr"} : trim($value);
     }
 
     public function imageUrl(): ?string

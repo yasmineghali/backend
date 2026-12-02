@@ -64,6 +64,14 @@ class ReviewTest extends TestCase
         $this->getJson('/api/reviews?locale=xx')->assertJsonPath('data.0.text', 'Très bon travail');
     }
 
+    public function test_blank_translations_fall_back_to_french(): void
+    {
+        $this->makeReview(['text_en' => "  \n ", 'text_de' => '  Guter Service  ']);
+
+        $this->getJson('/api/reviews?locale=en')->assertJsonPath('data.0.text', 'Très bon travail');
+        $this->getJson('/api/reviews?locale=de')->assertJsonPath('data.0.text', 'Guter Service');
+    }
+
     public function test_api_does_not_expose_internal_fields(): void
     {
         $this->makeReview();
