@@ -28,6 +28,11 @@ RateLimiter::for('projects', fn (Request $request) => Limit::perMinute(120)->by(
 Route::get('/projects', [\App\Http\Controllers\Api\ProjectController::class, 'index'])
     ->middleware('throttle:projects');
 
+RateLimiter::for('reviews', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
+Route::get('/reviews', [\App\Http\Controllers\Api\ReviewController::class, 'index'])
+    ->middleware('throttle:reviews');
+
 // BIMRevo (separate site, separate table). Admin side lives in the Filament panel.
 RateLimiter::for('bimrevo-contact', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 RateLimiter::for('bimrevo-news', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
